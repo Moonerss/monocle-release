@@ -3,6 +3,11 @@
 MONOCLE
 =======================
 
+> **Note:** This is a fork of Monocle (monocle-release) with updated
+> dependencies and API calls, so the package builds and runs on current
+> R / Bioconductor / CRAN package versions. Apart from these compatibility
+> fixes, the analysis functionality is unchanged.
+
 Monocle is an analysis toolkit for single-cell RNA-Seq experiments.  To use this package, you 
 will need the R statistical computing environment (version 3.0 or later)
 and several packages available through Bioconductor and CRAN.
