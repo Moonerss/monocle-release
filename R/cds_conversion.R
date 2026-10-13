@@ -69,18 +69,16 @@ exportCDS <- function(monocle_cds, export_to = c('Seurat', 'Scater'), export_all
     
   } else if (export_to == 'Scater') {
     requireNamespace("scater")
+    requireNamespace("SingleCellExperiment")
     data <- log2(exprs(monocle_cds) + 1)
-    pd <- new("AnnotatedDataFrame", data = pData(monocle_cds))
-    fd <- new("AnnotatedDataFrame", data = fData(monocle_cds))
-    experimentData = monocle_cds@experimentData
-    
-    export_cds <- scater::newSCESet(exprsData = data, countData = NULL, tpmData = NULL,
-              fpkmData = NULL, cpmData = NULL, phenoData = pd, featureData = fd,
-              experimentData = experimentData, is_exprsData = NULL,
-              cellPairwiseDistances = dist(vector()),
-              featurePairwiseDistances = dist(vector()), 
-              lowerDetectionLimit = monocle_cds@lowerDetectionLimit,
-              logExprsOffset = 1)    
+    export_cds <- SingleCellExperiment::SingleCellExperiment(
+      assays = list(logcounts = data),
+      rowData = S4Vectors::DataFrame(fData(monocle_cds)),
+      colData = S4Vectors::DataFrame(pData(monocle_cds)),
+      metadata = list(experimentData = monocle_cds@experimentData,
+                      lowerDetectionLimit = monocle_cds@lowerDetectionLimit,
+                      logExprsOffset = 1)
+    )
   } else {
     stop('the object type you want to export to is not supported yet')
   }
@@ -215,6 +213,30 @@ importCDS <- function(otherCDS, import_all = FALSE) {
     }
     monocle_cds@auxClusteringData$seurat <- mist_list
     
+  } else if (methods::is(otherCDS, "SingleCellExperiment")) {
+    data <- 2^SummarizedExperiment::assay(otherCDS, "logcounts") -
+      S4Vectors::metadata(otherCDS)$logExprsOffset
+    fd <- new("AnnotatedDataFrame", data = as.data.frame(SummarizedExperiment::rowData(otherCDS)))
+    pd <- new("AnnotatedDataFrame", data = as.data.frame(SummarizedExperiment::colData(otherCDS)))
+    lowerDetectionLimit <- S4Vectors::metadata(otherCDS)$lowerDetectionLimit
+    if (is.null(lowerDetectionLimit)) lowerDetectionLimit <- 1
+
+    if (all(data == floor(data))) {
+      expressionFamily <- negbinomial.size()
+    } else if (any(data < 0)) {
+      expressionFamily <- uninormal()
+    } else {
+      expressionFamily <- tobit()
+    }
+
+    monocle_cds <- newCellDataSet(data,
+      phenoData = pd,
+      featureData = fd,
+      lowerDetectionLimit = lowerDetectionLimit,
+      expressionFamily = expressionFamily
+    )
+    monocle_cds@auxOrderingData$scran <- if (import_all) otherCDS else list()
+
   } else if (class(otherCDS)[1] == 'SCESet') {
     requireNamespace("scater")
     

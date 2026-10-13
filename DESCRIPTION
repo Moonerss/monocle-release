@@ -48,8 +48,7 @@ Imports:
     slam,
     viridis,
     stats,
-    RANN (>= 2.5),
-    Rcpp (>= 0.12.0)
+    RANN (>= 2.5)
 LinkingTo: Rcpp
 Suggests:
     destiny,
@@ -57,9 +56,13 @@ Suggests:
     knitr,
     Seurat,
     scater,
+    SingleCellExperiment,
+    S4Vectors,
+    SummarizedExperiment,
     testthat
 VignetteBuilder: knitr
-Roxygen: list(wrap = FALSE)
+Encoding: UTF-8
+Roxygen: list()
 LazyData: true
 biocViews: Sequencing, RNASeq, GeneExpression, DifferentialExpression,
     Infrastructure, DataImport, DataRepresentation, Visualization,

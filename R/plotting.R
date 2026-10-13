@@ -1,6 +1,8 @@
 utils::globalVariables(c("Pseudotime", "value", "ids", "prin_graph_dim_1", "prin_graph_dim_2", "State", 
                          "value", "feature_label", "expectation", "colInd", "rowInd", "value", 
-                         "source_prin_graph_dim_1", "source_prin_graph_dim_2"))
+                         "source_prin_graph_dim_1", "source_prin_graph_dim_2", "from", "to",
+                         "Branch", "pseudocount", "CellType", "Size_Factor", "rowname",
+                         "use_for_ordering"))
 
 monocle_theme_opts <- function()
 {

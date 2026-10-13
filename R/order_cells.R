@@ -126,24 +126,25 @@ scale_pseudotime <- function(cds, verbose = F) {
 
 # Methods for PQ-tree based ordering
 
-get_next_node_id <- function()
+get_next_node_id <- function(node_counter)
 {
-  next_node <<- next_node + 1
-  return (next_node)
+  node_counter$next_node <- node_counter$next_node + 1
+  node_counter$next_node
 }
 
 #' Recursively builds and returns a PQ tree for the MST
 #' @param mst The minimum spanning tree, as an igraph object.
 #' @param use_weights Whether to use edge weights when finding the diameter path of the tree.
+#' @param node_counter Internal environment used to generate unique PQ-tree node IDs.
 #' @param root_node The name of the root node to use for starting the path finding.
 #' @importFrom igraph V vertex degree diameter edge neighborhood
 #' @importFrom igraph make_empty_graph as_edgelist all_shortest_paths
 #' @importFrom igraph subcomponent induced_subgraph ecount
-pq_helper<-function(mst, use_weights=TRUE, root_node=NULL)
+pq_helper<-function(mst, use_weights=TRUE, root_node=NULL, node_counter)
 {
   new_subtree <- make_empty_graph()
 
-  root_node_id <- paste("Q_", get_next_node_id(), sep="")
+  root_node_id <- paste("Q_", get_next_node_id(node_counter), sep="")
 
   new_subtree <- new_subtree + vertex(root_node_id, type="Q", color="black")
 
@@ -208,7 +209,7 @@ pq_helper<-function(mst, use_weights=TRUE, root_node=NULL)
 
     if (igraph::degree(mst, v=backbone_n) > 2)
     {
-      new_p_id <- paste("P_", get_next_node_id(), sep="")
+      new_p_id <- paste("P_", get_next_node_id(node_counter), sep="")
       #print(new_p_id)
       new_subtree <- new_subtree + vertex(new_p_id, type="P", color="grey")
       new_subtree <- new_subtree + vertex(V(mst)[backbone_n]$name, type="leaf", color="white")
@@ -234,7 +235,7 @@ pq_helper<-function(mst, use_weights=TRUE, root_node=NULL)
           if (ecount(sg) > 0)
           {
             #print (E(sg))
-            sub_pq <- pq_helper(sg, use_weights)
+            sub_pq <- pq_helper(sg, use_weights, node_counter = node_counter)
 
 
             # Works, but slow:
@@ -294,8 +295,8 @@ make_canonical <-function(pq_tree)
 
   for (p_node in single_child_p)
   {
-    child_of_p_node <- V(canonical_pq) [ suppressWarnings(nei(p_node, mode="out")) ]
-    parent_of_p_node <- V(canonical_pq) [ suppressWarnings(nei(p_node, mode="in")) ]
+    child_of_p_node <- V(canonical_pq)[igraph::neighbors(canonical_pq, p_node, mode="out")]
+    parent_of_p_node <- V(canonical_pq)[igraph::neighbors(canonical_pq, p_node, mode="in")]
 
     for (child_of_p in child_of_p_node)
     {
@@ -324,7 +325,7 @@ count_leaf_descendents <- function(pq_tree, curr_node, children_counts)
     return(children_counts)
   } else {
     children_count = 0
-    for (child in V(pq_tree) [ suppressWarnings(nei(curr_node, mode="out")) ])
+    for (child in V(pq_tree)[igraph::neighbors(pq_tree, curr_node, mode="out")])
     {
       children_counts <- count_leaf_descendents(pq_tree, child, children_counts)
       if (V(pq_tree)[child]$type == "leaf")
@@ -467,7 +468,7 @@ measure_diameter_path <- function(pq_tree, curr_node, path_lengths)
   } else {
 
     children_count = 0
-    for (child in V(pq_tree) [ suppressWarnings(nei(curr_node, mode="out")) ])
+    for (child in V(pq_tree)[igraph::neighbors(pq_tree, curr_node, mode="out")])
     {
       children_counts <- count_leaf_descendents(pq_tree, child, children_counts)
       if (V(pq_tree)[child]$type == "leaf")
@@ -499,7 +500,7 @@ assign_cell_lineage <- function(pq_tree, curr_node, assigned_state, node_states)
     node_states[V(pq_tree)[curr_node]$name] = assigned_state
     return(node_states)
   } else {
-    for (child in V(pq_tree) [ suppressWarnings(nei(curr_node, mode="out")) ])
+    for (child in V(pq_tree)[igraph::neighbors(pq_tree, curr_node, mode="out")])
     {
       node_states <- assign_cell_lineage(pq_tree, child, assigned_state, node_states)
     }
@@ -519,7 +520,7 @@ extract_good_ordering <- function(pq_tree, curr_node, dist_matrix)
   }else if (V(pq_tree)[curr_node]$type == "P"){
     #print ("ordering P node")
     p_level <- list()
-    for (child in V(pq_tree) [ suppressWarnings(nei(curr_node, mode="out")) ])
+    for (child in V(pq_tree)[igraph::neighbors(pq_tree, curr_node, mode="out")])
     {
       p_level[[length(p_level)+1]] <- extract_good_ordering(pq_tree, child, dist_matrix)
     }
@@ -530,7 +531,7 @@ extract_good_ordering <- function(pq_tree, curr_node, dist_matrix)
   }else if(V(pq_tree)[curr_node]$type == "Q"){
     #print ("ordering Q node")
     q_level <- list()
-    for (child in V(pq_tree) [ suppressWarnings(nei(curr_node, mode="out")) ])
+    for (child in V(pq_tree)[igraph::neighbors(pq_tree, curr_node, mode="out")])
     {
       q_level[[length(q_level)+1]] <- extract_good_ordering(pq_tree, child, dist_matrix)
     }
@@ -602,16 +603,16 @@ extract_good_branched_ordering <- function(orig_pq_tree, curr_node, dist_matrix,
     branch_id <- names(branch_node_counts)[i]
     #print (branch_id)
     branch_tree <- branch_tree + vertex(branch_id)
-    parents <- V(pq_tree)[suppressWarnings(nei(names(branch_node_counts)[i], mode="in"))]
+    parents <- V(pq_tree)[igraph::neighbors(pq_tree, names(branch_node_counts)[i], mode="in")]
     if (length(parents) > 0 && parents$type == "P")
     {
-      p_node_parent <- V(pq_tree)[suppressWarnings(nei(names(branch_node_counts)[i], mode="in"))]
-      parent_branch_id <- V(pq_tree)[suppressWarnings(nei(p_node_parent, mode="in"))]$name
+      p_node_parent <- V(pq_tree)[igraph::neighbors(pq_tree, names(branch_node_counts)[i], mode="in")]
+      parent_branch_id <- V(pq_tree)[igraph::neighbors(pq_tree, p_node_parent, mode="in")]$name
       #print (parent_branch_id)
       #print (branch_id)
       branch_tree <- branch_tree + edge(parent_branch_id, branch_id)
     }
-    pq_tree[V(pq_tree) [ suppressWarnings(nei(names(branch_node_counts)[i], mode="in")) ], names(branch_node_counts)[i] ] <- FALSE
+    pq_tree[V(pq_tree)[igraph::neighbors(pq_tree, names(branch_node_counts)[i], mode="in")], names(branch_node_counts)[i]] <- FALSE
   }
 
   #branch_point_roots[[length(branch_point_roots) + 1]] <- curr_node
@@ -657,7 +658,7 @@ extract_good_branched_ordering <- function(orig_pq_tree, curr_node, dist_matrix,
       curr_branch_root_cell <- names(curr_branch_pseudotimes)[length(curr_branch_pseudotimes)]
     }
 
-    for (child in V(branch_tree) [ suppressWarnings(nei(curr_branch, mode="out")) ])
+    for (child in V(branch_tree)[igraph::neighbors(branch_tree, curr_branch, mode="out")])
     {
       child_cell_ordering_subtree <- make_empty_graph()
 
@@ -725,12 +726,10 @@ extract_good_branched_ordering <- function(orig_pq_tree, curr_node, dist_matrix,
 
   assign_cell_state_helper <- function(ordering_tree_res, curr_cell)
   {
-    nei <- NULL
-
     cell_tree <- ordering_tree_res$subtree
     V(cell_tree)[curr_cell]$cell_state = curr_state
 
-    children <- V(cell_tree) [ suppressWarnings(nei(curr_cell, mode="out")) ]
+    children <- V(cell_tree)[igraph::neighbors(cell_tree, curr_cell, mode="out")]
     ordering_tree_res$subtree <- cell_tree
 
     if (length(children) == 1){
@@ -748,16 +747,14 @@ extract_good_branched_ordering <- function(orig_pq_tree, curr_node, dist_matrix,
 
   assign_pseudotime_helper <- function(ordering_tree_res, dist_matrix, last_pseudotime, curr_cell)
   {
-    nei <- NULL
-
     cell_tree <- ordering_tree_res$subtree
     curr_cell_pseudotime <- last_pseudotime
     V(cell_tree)[curr_cell]$pseudotime = curr_cell_pseudotime
-    V(cell_tree)[curr_cell]$parent =  V(cell_tree)[ suppressWarnings(nei(curr_cell, mode="in")) ]$name
+    V(cell_tree)[curr_cell]$parent = V(cell_tree)[igraph::neighbors(cell_tree, curr_cell, mode="in")]$name
     #print (curr_cell_pseudotime)
 
     ordering_tree_res$subtree <- cell_tree
-    children <- V(cell_tree) [ suppressWarnings(nei(curr_cell, mode="out")) ]
+    children <- V(cell_tree)[igraph::neighbors(cell_tree, curr_cell, mode="out")]
 
     for (child in children) {
       next_node <- V(cell_tree)[child]$name
@@ -915,19 +912,19 @@ extract_ddrtree_ordering <- function(cds, root_cell, verbose=T)
   names(parents) <- V(dp_mst)$name
 
   mst_traversal <- dfs(dp_mst,
-                             root=root_cell,
-                             neimode = "all",
-                             unreachable=FALSE,
-                             father=TRUE)
-  mst_traversal$father <- as.numeric(mst_traversal$father)
+                       root = root_cell,
+                       mode = "all",
+                       unreachable = FALSE,
+                       parent = TRUE)
+  mst_traversal$parent <- as.numeric(mst_traversal$parent)
   curr_state <- 1
 
   for (i in 1:length(mst_traversal$order)){
     curr_node = mst_traversal$order[i]
     curr_node_name = V(dp_mst)[curr_node]$name
 
-    if (is.na(mst_traversal$father[curr_node]) == FALSE){
-      parent_node = mst_traversal$father[curr_node]
+    if (is.na(mst_traversal$parent[curr_node]) == FALSE){
+      parent_node = mst_traversal$parent[curr_node]
       parent_node_name = V(dp_mst)[parent_node]$name
       parent_node_pseudotime = pseudotimes[parent_node_name]
       parent_node_state = states[parent_node_name]
@@ -1094,8 +1091,10 @@ orderCells <- function(cds,
     dp_mst <- mst(gp)
     minSpanningTree(cds) <- dp_mst
     # Build the PQ tree
-    next_node <<- 0
-    res <- pq_helper(dp_mst, use_weights=FALSE, root_node=root_cell)
+    node_counter <- new.env(parent = emptyenv())
+    node_counter$next_node <- 0
+    res <- pq_helper(dp_mst, use_weights=FALSE, root_node=root_cell,
+                     node_counter = node_counter)
 
     cds@auxOrderingData[[cds@dim_reduce_type]]$root_cell <- root_cell
 
@@ -1603,7 +1602,7 @@ project2MST <- function(cds, Projection_Method){
   else{
     P <- matrix(rep(0, length(Z)), nrow = nrow(Z)) #Y
     for(i in 1:length(closest_vertex)) {
-      neighbors <- names(V(dp_mst) [ suppressWarnings(nei(closest_vertex_names[i], mode="all")) ])
+      neighbors <- names(V(dp_mst)[igraph::neighbors(dp_mst, closest_vertex_names[i], mode="all")])
       projection <- NULL
       distance <- NULL
       Z_i <- Z[, i]

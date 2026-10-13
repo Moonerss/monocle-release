@@ -11,6 +11,7 @@
 #' @return a pam cluster object
 #' @importFrom cluster pam
 #' @importFrom stats as.dist cor
+#' @importFrom stats quantile
 #' @export
 #' @examples
 #' \dontrun{

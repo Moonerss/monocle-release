@@ -153,10 +153,14 @@ importFrom(igraph,
 importFrom(limma,removeBatchEffect)
 importFrom(matrixStats,rowSds)
 importFrom(parallel,
+  clusterApply,
+  clusterCall,
   detectCores,
   makeCluster,
   mclapply,
   mcmapply,
+  parCapply,
+  parRapply,
   splitIndices,
   stopCluster
 )
@@ -186,6 +190,7 @@ importFrom(stats,
   p.adjust,
   prcomp,
   qnorm,
+  quantile,
   rnorm,
   sd,
   setNames,
@@ -198,6 +203,9 @@ importFrom(stringr,
   str_trim
 )
 importFrom(tibble,rownames_to_column)
-importFrom(utils,data)
+importFrom(utils,
+  data,
+  read.delim
+)
 importFrom(viridis,scale_color_viridis)
 useDynLib(monocle)

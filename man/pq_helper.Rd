@@ -4,7 +4,7 @@
 \alias{pq_helper}
 \title{Recursively builds and returns a PQ tree for the MST}
 \usage{
-pq_helper(mst, use_weights = TRUE, root_node = NULL)
+pq_helper(mst, use_weights = TRUE, root_node = NULL, node_counter)
 }
 \arguments{
 \item{mst}{The minimum spanning tree, as an igraph object.}
@@ -12,6 +12,8 @@ pq_helper(mst, use_weights = TRUE, root_node = NULL)
 \item{use_weights}{Whether to use edge weights when finding the diameter path of the tree.}
 
 \item{root_node}{The name of the root node to use for starting the path finding.}
+
+\item{node_counter}{Internal environment used to generate unique PQ-tree node IDs.}
 }
 \description{
 Recursively builds and returns a PQ tree for the MST

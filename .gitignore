@@ -12,3 +12,4 @@ vignettes/monocle-vignette.tex
 vignettes/figure/*.pdf
 .Ruserdata
 
+.posit/assistant

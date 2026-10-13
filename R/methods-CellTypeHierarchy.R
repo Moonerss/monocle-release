@@ -6,7 +6,7 @@ cth_classifier_cds <- function(cds_subset, cth, curr_node, frequency_thresh) {
   #curr_cell_vertex <-  V(cth@classificationTree)[curr_node]
   next_nodes <- c()
   #print (unique(pData(cds_subset)$Cluster))
-  for (child in V(cth@classificationTree) [ suppressWarnings(nei(curr_node, mode="out")) ]){
+  for (child in V(cth@classificationTree)[igraph::neighbors(cth@classificationTree, curr_node, mode="out")]){
     
     child_cell_class_func <- V(cth@classificationTree) [ child ]$classify_func[[1]]
     #type_res <- sparseApply(exprs(cds_subset), 2, child_cell_class_func, convert_to_dense=FALSE)
@@ -48,7 +48,7 @@ classifyCellsHelperCds <- function(cds_subset, cth, frequency_thresh){
 #' @importFrom igraph V
 cth_classifier_cell <- function(cell_name, cth, curr_node, gate_res) {
   next_nodes <- c()
-  for (child in V(cth@classificationTree) [ suppressWarnings(nei(curr_node, mode="out")) ]){
+  for (child in V(cth@classificationTree)[igraph::neighbors(cth@classificationTree, curr_node, mode="out")]){
     type_res <- gate_res[[V(cth@classificationTree) [ child ]$name]]
     #print (class(type_res[cell_name]))
     #print (cell_name)
@@ -267,7 +267,10 @@ classifyCells <- function(cds, cth, frequency_thresh=NULL, enrichment_thresh=NUL
       frequency_thresholds <- frequency_thresh
 
     cds_pdata <- dplyr::group_by(dplyr::select(rownames_to_column(pData(cds)), "rowname", ...), ...) 
-    class_df <- as.data.frame(cds_pdata %>% dplyr::do(CellType = classifyCellsHelperCds(cds[,.$rowname], cth, frequency_thresh)))
+    class_df <- as.data.frame(dplyr::group_modify(
+      cds_pdata,
+      ~ data.frame(CellType = classifyCellsHelperCds(cds[, .x$rowname], cth, frequency_thresh))
+    ))
     class_df$CellType <-  as.character(unlist(class_df$CellType))
     #class_df$rowname <- as.character(class_df$rowname)
   }else{
