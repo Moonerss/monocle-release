@@ -2127,10 +2127,15 @@ plot_pc_variance_explained <- function(cds,
     if (nrow(FM) == 0) {
       stop("Error: all rows have standard deviation zero")
     }
+
+    if (ncol(FM) < 2) {
+      stop("Error: at least two cells are required to calculate variance explained")
+    }
     
     # FM <- convert2DRData(cds, norm_method = 'log') 
     # FM <- FM[rowSums(is.na(FM)) == 0, ]
-    irlba_res <- prcomp_irlba(t(FM), n = min(max_components, min(dim(FM)) - 1),
+    num_components <- min(max_components, ncol(FM) - 1, nrow(FM))
+    irlba_res <- prcomp_irlba(t(FM), n = num_components,
                               center = TRUE, scale. = TRUE)
     prop_varex <- irlba_res$sdev^2 / sum(irlba_res$sdev^2)
     # 
