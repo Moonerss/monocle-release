@@ -46,8 +46,8 @@ L <- log(exprs(HSMM[expressed_genes,]))
 melted_dens_df <- melt(Matrix::t(scale(Matrix::t(L))))
 
 # Plot the distribution of the standardized gene expression values.
-qplot(value, geom = "density", data = melted_dens_df) +
-  stat_function(fun = dnorm, size = 0.5, color = 'red') +
+ggplot(melted_dens_df, aes(value)) + geom_density() +
+stat_function(fun = dnorm, linewidth = 0.5, color = 'red') +
   xlab("Standardized log(FPKM)") +
   ylab("Density")
 

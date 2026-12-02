@@ -35,7 +35,7 @@ pData(HSMM)$Total_mRNAs <- Matrix::colSums(exprs(HSMM))
 HSMM <- HSMM[,pData(HSMM)$Total_mRNAs < 1e6]
 upper_bound <- 10^(mean(log10(pData(HSMM)$Total_mRNAs)) + 2*sd(log10(pData(HSMM)$Total_mRNAs)))
 lower_bound <- 10^(mean(log10(pData(HSMM)$Total_mRNAs)) - 2*sd(log10(pData(HSMM)$Total_mRNAs)))
-qplot(Total_mRNAs, data=pData(HSMM), color=Hours, geom="density") + 
+ggplot(pData(HSMM), aes(Total_mRNAs, color=Hours)) + geom_density() +
   geom_vline(xintercept=lower_bound) + 
   geom_vline(xintercept=upper_bound)
 

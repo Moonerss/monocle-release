@@ -526,7 +526,7 @@ If you performed your single-cell RNA-Seq experiment using \emph{spike-in} stand
 HSMM <- HSMM[,pData(HSMM)$Total_mRNAs < 1e6]
 upper_bound <- 10^(mean(log10(pData(HSMM)$Total_mRNAs)) + 2*sd(log10(pData(HSMM)$Total_mRNAs)))
 lower_bound <- 10^(mean(log10(pData(HSMM)$Total_mRNAs)) - 2*sd(log10(pData(HSMM)$Total_mRNAs)))
- qplot(Total_mRNAs, data=pData(HSMM), color=Hours, geom="density") + 
+ ggplot(pData(HSMM), aes(Total_mRNAs, color=Hours)) + geom_density() +
    geom_vline(xintercept=lower_bound) + 
    geom_vline(xintercept=upper_bound)
 
@@ -547,7 +547,7 @@ HSMM <- detectGenes(HSMM, min_expr = 0.1)
  melted_dens_df <- melt(Matrix::t(scale(Matrix::t(L))))
  
  # Plot the distribution of the standardized gene expression values.
- qplot(value, geom="density", data=melted_dens_df) +  stat_function(fun = dnorm, size=0.5, color='red') + 
+ ggplot(melted_dens_df, aes(value)) + geom_density() + stat_function(fun = dnorm, linewidth=0.5, color='red') +
    xlab("Standardized log(FPKM)") +
    ylab("Density")
  @ %def

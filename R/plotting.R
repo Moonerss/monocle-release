@@ -2010,7 +2010,7 @@ plot_cell_clusters <- function(cds,
     g <- g + geom_point(aes(color=log10(value + 0.1)), size=I(cell_size), na.rm = TRUE) + 
       scale_color_viridis(name = paste0("log10(value + 0.1)"), ...)
   }else {
-    g <- g + geom_point(aes_string(color = color_by), size=I(cell_size), na.rm = TRUE)
+    g <- g + geom_point(aes(color = .data[[color_by]]), size=I(cell_size), na.rm = TRUE)
   }
   
   g <- g + 
@@ -2059,7 +2059,7 @@ plot_rho_delta <- function(cds, rho_threshold = NULL, delta_threshold = NULL){
 
     df <- data.frame(rho = pData(cds)$rho, delta = pData(cds)$delta, peaks = peaks)
 
-    g <- qplot(rho, delta, data = df, alpha = I(0.5), color = peaks) +  monocle_theme_opts() + 
+    g <- ggplot(df, aes(rho, delta, color = peaks)) + geom_point(alpha = I(0.5)) + monocle_theme_opts() +
       theme(legend.position="top", legend.key.height=grid::unit(0.35, "in")) +
       scale_color_manual(values=c("grey","black")) + 
       theme(legend.key = element_blank()) +
@@ -2158,7 +2158,7 @@ plot_pc_variance_explained <- function(cds,
     # prop_varex <- pr_var/sum(pr_var)
   }
   
-  p <- qplot(1:length(prop_varex), prop_varex, alpha = I(0.5)) +  monocle_theme_opts() + 
+  p <- ggplot() + geom_point(aes(x = seq_along(prop_varex), y = prop_varex), alpha = I(0.5)) + monocle_theme_opts() +
     theme(legend.position="top", legend.key.height=grid::unit(0.35, "in")) +
     theme(panel.background = element_rect(fill='white')) + xlab('components') + 
     ylab('Variance explained \n by each component')
@@ -2353,14 +2353,14 @@ plot_complex_cell_trajectory <- function(cds,
   # FIXME: setting size here overrides the marker expression funtionality. 
   # Don't do it!
   if (is.null(markers_exprs) == FALSE && nrow(markers_exprs) > 0){
-    if(class(data_df[, color_by]) == 'numeric') {
+    if(is.numeric(data_df[[color_by]])) {
       g <- g + geom_jitter(aes_string(color = paste0("log10(", color_by, " + 0.1)")), size=I(cell_size), na.rm = TRUE, height=5) + 
                              scale_color_viridis(name = paste0("log10(", color_by, ")"), ...)
     } else {
       g <- g + geom_jitter(aes_string(color = color_by), size=I(cell_size), na.rm = TRUE, height=5) 
     }
   }else {
-    if(class(data_df[, color_by]) == 'numeric') {
+    if(is.numeric(data_df[[color_by]])) {
       g <- g + geom_jitter(aes_string(color = paste0("log10(", color_by, " + 0.1)")), size=I(cell_size), na.rm = TRUE, height=5) + 
         scale_color_viridis(name = paste0("log10(", color_by, " + 0.1)"), ...)
     } else {
