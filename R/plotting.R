@@ -1898,7 +1898,9 @@ plot_ordering_genes <- function(cds){
   gene_id <- NA
   ordering_genes <- row.names(subset(fData(cds), use_for_ordering == TRUE))
   
-  g <- qplot(mean_expression, dispersion_empirical, data=disp_table, log="xy", color=I("darkgrey")) + 
+  g <- ggplot(disp_table, aes(mean_expression, dispersion_empirical)) +
+    geom_point(color = "darkgrey") +
+    scale_x_log10() + scale_y_log10() +
     geom_line(aes(y=dispersion_fit), color="red") 
   if (length(ordering_genes) > 0){
     g <- g + geom_point(aes(mean_expression, dispersion_empirical), 

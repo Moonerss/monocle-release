@@ -118,7 +118,7 @@ importCDS <- function(otherCDS, import_all = FALSE) {
     requireNamespace("Seurat")
     data <- otherCDS@raw.data
 
-    if(class(data) == "data.frame") {
+    if(inherits(data, "data.frame")) {
       data <- as(as.matrix(data), "sparseMatrix")
     }
     

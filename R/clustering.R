@@ -69,7 +69,7 @@ clusterGenes<-function(expr_matrix, k, method=function(x){as.dist((1 - cor(Matri
 #' @param weight A logic argument to determine whether or not we will use Jaccard coefficent for two nearest neighbors (based on the overlapping of their kNN) as the weight used for Louvain clustering. Default to be FALSE.
 #' @param method method for clustering cells. Three methods are available, including densityPeak, louvian and DDRTree. By default, we use density peak clustering algorithm for clustering. For big datasets (like data with 50 k cells or so), we recommend using the louvain clustering algorithm. 
 #' @param verbose Verbose A logic flag to determine whether or not we should print the running details. 
-#' @param ... Additional arguments passed to \code{\link{densityClust}()}
+#' @param ... Additional arguments passed to \code{\link[densityClust]{densityClust}()}
 #' @return an updated CellDataSet object, in which phenoData contains values for Cluster for each cell
 #' @importFrom densityClust densityClust findClusters
 #' @importFrom igraph graph_from_data_frame cluster_louvain modularity membership
