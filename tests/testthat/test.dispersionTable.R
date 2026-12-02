@@ -15,6 +15,9 @@ test_that("dispersionTable validates input", {
                          featureData = fd,
                          lowerDetectionLimit=1,
                          expressionFamily=tobit())  
-  expect_error(dispersionTable(HSMM))
+  expect_warning(
+    expect_error(dispersionTable(HSMM)),
+    "estimateDispersions only works"
+  )
 
 })
