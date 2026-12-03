@@ -898,6 +898,16 @@ extract_ddrtree_ordering <- function(cds, root_cell, verbose=T)
   dp <- cellPairwiseDistances(cds)
   dp_mst <- minSpanningTree(cds)
 
+  if (length(root_cell) != 1 || is.na(root_cell) ||
+      !root_cell %in% V(dp_mst)$name) {
+    stop("Error: root cell is missing from the minimum spanning tree")
+  }
+  if (is.null(rownames(dp)) || is.null(colnames(dp)) ||
+      !all(V(dp_mst)$name %in% rownames(dp)) ||
+      !all(V(dp_mst)$name %in% colnames(dp))) {
+    stop("Error: pairwise distance names do not match minimum spanning tree vertices")
+  }
+
   curr_state <- 1
 
   res <- list(subtree = dp_mst, root = root_cell)
@@ -980,14 +990,16 @@ select_root_cell <- function(cds, root_state=NULL, reverse=FALSE){
     #   stop(paste("Error: no valid root cells for State =", root_state))
     # }
       
-    diameter <- diameter(dp_mst)
+    diameter_path <- V(dp_mst)[igraph::get_diameter(dp_mst)]$name
 
-    if (length(diameter) == 0){
+    if (length(diameter_path) == 0){
       stop(paste("Error: no valid root cells for State =", root_state))
     }
 
-    #root_cell = names(diameter)[tip_leaves %in% names(diameter)]
-    root_cell_candidates <- root_cell_candidates[names(diameter),]
+    root_cell_candidates <- root_cell_candidates[intersect(diameter_path, row.names(root_cell_candidates)),]
+    if (nrow(root_cell_candidates) == 0) {
+      stop(paste("Error: no valid root cells for State =", root_state))
+    }
     if (is.null(cds@auxOrderingData[[cds@dim_reduce_type]]$root_cell) == FALSE &&
         pData(cds)[cds@auxOrderingData[[cds@dim_reduce_type]]$root_cell,]$State == root_state){
         root_cell <- row.names(root_cell_candidates)[which(root_cell_candidates$Pseudotime == min(root_cell_candidates$Pseudotime))]
@@ -1009,11 +1021,15 @@ select_root_cell <- function(cds, root_state=NULL, reverse=FALSE){
     if (is.null(minSpanningTree(cds))){
       stop("Error: no spanning tree found for CellDataSet object. Please call reduceDimension before calling orderCells()")
     }
-    diameter <- diameter(minSpanningTree(cds))
+    tree <- minSpanningTree(cds)
+    diameter_path <- V(tree)[igraph::get_diameter(tree)]$name
+    if (length(diameter_path) == 0) {
+      stop("Error: no diameter path found in the minimum spanning tree")
+    }
     if (is.null(reverse) == FALSE && reverse == TRUE){
-      root_cell = names(diameter[length(diameter)])
+      root_cell <- diameter_path[length(diameter_path)]
     } else {
-      root_cell = names(diameter[1])
+      root_cell <- diameter_path[1]
     }
   }
   return(root_cell)

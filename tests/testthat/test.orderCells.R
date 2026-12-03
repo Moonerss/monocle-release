@@ -2,6 +2,10 @@ library(monocle)
 library(HSMMSingleCell)
 context("orderCells validate input")
 
+data(HSMM_sample_sheet)
+data(HSMM_gene_annotation)
+data(HSMM_expr_matrix)
+
 pd <- new("AnnotatedDataFrame", data = HSMM_sample_sheet)
 fd <- new("AnnotatedDataFrame", data = HSMM_gene_annotation)
 
