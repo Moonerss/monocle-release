@@ -502,16 +502,18 @@ plot_genes_jitter <- function(cds_subset,
     cds_exprs$feature_label <- factor(cds_exprs$feature_label, levels=panel_order)
   }
   
-  q <- ggplot(aes_string(x=grouping, y="expression"), data=cds_exprs) 
+  q <- ggplot(aes(x=.data[[grouping]], y=.data[["expression"]]), data=cds_exprs)
   
   if (is.null(color_by) == FALSE){
-    q <- q + geom_jitter(aes_string(color=color_by), size=I(cell_size))
+    q <- q + geom_jitter(aes(color=.data[[color_by]]), size=I(cell_size))
   }else{
     q <- q + geom_jitter(size=I(cell_size))
   }
   if (plot_trend == TRUE){
-    q <- q + stat_summary(aes_string(color=color_by), fun.data = "mean_cl_boot", size=0.35)
-    q <- q + stat_summary(aes_string(x=grouping, y="expression", color=color_by, group=color_by), fun.data = "mean_cl_boot", size=0.35, geom="line")
+    q <- q + stat_summary(aes(color=.data[[color_by]]), fun.data = "mean_cl_boot", size=0.35)
+    q <- q + stat_summary(aes(x=.data[[grouping]], y=.data[["expression"]],
+                              color=.data[[color_by]], group=.data[[color_by]]),
+                          fun.data = "mean_cl_boot", size=0.35, geom="line")
   }
   
   q <- q + scale_y_log10() + facet_wrap(~feature_label, nrow=nrow, ncol=ncol, scales="free_y")
